@@ -1,0 +1,41 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/owner" text=""></ion-back-button>
+        </ion-buttons>
+        <ion-title>Αιτήματα</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+    @if (problem(); as message) {
+    <p class="problem" role="alert">{{ message }}</p>
+    }
+    @for (request of requests(); track request.id) {
+    <ion-card [class.done]="request.status !== 'new'">
+        @if (photoUrls()[request.id]; as src) {
+        <img [src]="src" [alt]="'Η φωτογραφία της/του ' + request.clientName" />
+        }
+        <ion-card-header>
+            <ion-card-subtitle>{{ request.serviceName }} · {{ request.createdAt | date: 'd/M HH:mm'
+                }}</ion-card-subtitle>
+            <ion-card-title>{{ request.clientName }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <p>{{ request.wish }}</p>
+            @if (request.preferred) {
+            <p class="when">Βολεύει: {{ request.preferred }}</p>
+            }
+            <div class="actions">
+                <ion-button size="small" (click)="reply(request)">Απάντηση ({{ request.channel }})</ion-button>
+                @if (request.status === 'new') {
+                <ion-button size="small" fill="outline" (click)="mark(request, 'answered')">Απαντήθηκε</ion-button>
+                }
+                <ion-button size="small" fill="clear" color="danger" (click)="remove(request)">Διαγραφή</ion-button>
+            </div>
+        </ion-card-content>
+    </ion-card>
+    } @empty {
+    <p class="empty">Δεν υπάρχουν αιτήματα.</p>
+    }
+</ion-content>

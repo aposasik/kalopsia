@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal } from '@angular/core';
 import {
   IonButton,
   IonContent,
@@ -14,7 +14,6 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-
 import { Service, Stylist } from '../../../core/data/salon-gateway';
 import { BookingStore, slotsFor } from './booking.store';
 import { Router } from '@angular/router';
@@ -44,6 +43,9 @@ type Sheet = 'stylist' | 'time' | 'summary' | null;
 })
 export class BookingPage implements OnInit {
   readonly store = inject(BookingStore);
+  readonly serviceId = input<string>(); // από ?serviceId=…
+  readonly stylistId = input<string>();
+  readonly step = input<string>();
   readonly sheet = signal<Sheet>(null);
   readonly done = signal(false);
   readonly name = signal('');
@@ -52,12 +54,25 @@ export class BookingPage implements OnInit {
   readonly problem = signal<string | null>(null);
   private readonly router = inject(Router); // import { Router } from '@angular/router';
 
-  ngOnInit(): void {
-    void this.store.load();
+  async ngOnInit(): Promise<void> {
+    await this.store.load();
+    if (this.step() === 'time' && this.serviceId() && this.stylistId()) {
+      this.preselect(this.serviceId()!, this.stylistId()!); // και άνοιξε το φύλλο ώρας
+    }
+  }
+
+  private preselect(serviceId: string, stylistId: string): void {
+    const service = this.store.services().find((s) => s.id === serviceId);
+    const stylist = this.store.stylists().find((s) => s.id === stylistId);
+    if (service && stylist) {
+      this.store.selectService(service);
+      void this.store.selectStylist(stylist);
+      this.sheet.set('time');
+    }
   }
 
   pickService(service: Service): void {
-        if (service.byRequest) {
+    if (service.byRequest) {
       void this.router.navigate(['/request', service.id]); // μεγάλη αλλαγή: αίτημα με selfie αντί για ώρα
       return;
     }

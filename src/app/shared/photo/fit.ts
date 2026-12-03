@@ -1,5 +1,9 @@
 /** Οι διαστάσεις μιας εικόνας ώστε η μεγάλη πλευρά να μην ξεπερνά το max. Οι αναλογίες μένουν. Δεν μεγαλώνει ποτέ. */
-export function fitWithin(width: number, height: number, max: number): { width: number; height: number } {
+export function fitWithin(
+  width: number,
+  height: number,
+  max: number,
+): { width: number; height: number } {
   const longest = Math.max(width, height);
   if (longest <= max) {
     return { width, height };
@@ -18,6 +22,10 @@ export async function shrink(photo: Blob, max = 1280, quality = 0.8): Promise<Bl
   canvas.getContext('2d')?.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))), 'image/jpeg', quality),
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))),
+      'image/jpeg',
+      quality,
+    ),
   );
 }

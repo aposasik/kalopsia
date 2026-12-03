@@ -1,0 +1,26 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/owner" text=""></ion-back-button>
+        </ion-buttons>
+        <ion-title>Ημερολόγιο</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+    <ion-datetime presentation="date" [value]="selectedIso()" [highlightedDates]="busyDays()"
+        (ionChange)="onDate($event)"></ion-datetime>
+
+    <ion-segment [value]="view()" (ionChange)="view.set($event.detail.value)">
+        <ion-segment-button value="day">Μέρα</ion-segment-button>
+        <ion-segment-button value="week">Εβδομάδα</ion-segment-button>
+    </ion-segment>
+
+    <ion-list>
+        @for (appointment of appointments(); track appointment.id) {
+        <ion-item>{{ appointment.start | date: 'HH:mm' }} · {{ appointment.clientName }}</ion-item>
+        } @empty {
+        <ion-item>Δεν υπάρχουν ραντεβού.</ion-item>
+        }
+    </ion-list>
+</ion-content>

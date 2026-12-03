@@ -1,10 +1,39 @@
 import { Routes } from '@angular/router';
+import { ownerGuard } from './features/owner/owner.guard';
 
 export const routes: Routes = [
   {
-    path: 'owner',
+    path: 'owner/login',
     loadComponent: () =>
-      import('./features/owner/dashboard/owner-dashboard.page').then((m) => m.OwnerDashboardPage),
+      import('./features/owner/login/owner-login.page').then((m) => m.OwnerLoginPage),
+  },
+  {
+    path: 'owner',
+    canActivate: [ownerGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/owner/dashboard/owner-dashboard.page').then(
+            (m) => m.OwnerDashboardPage,
+          ),
+      },
+      {
+        path: 'calendar',
+        loadComponent: () =>
+          import('./features/owner/calendar/owner-calendar.page').then((m) => m.OwnerCalendarPage),
+      },
+      {
+        path: 'requests',
+        loadComponent: () =>
+          import('./features/owner/requests/owner-requests.page').then((m) => m.OwnerRequestsPage),
+      },
+      {
+        path: 'clients/:id',
+        loadComponent: () =>
+          import('./features/owner/clients/client-detail.page').then((m) => m.ClientDetailPage),
+      },
+    ],
   },
   {
     path: '',
