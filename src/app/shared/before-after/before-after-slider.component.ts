@@ -1,7 +1,13 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, signal } from "@angular/core";
 
+/** Ο δρομέας ξεκινά από τη μέση. */
+const START_POSITION = 50;
+
+/**
+ * Δύο φωτογραφίες η μία πάνω στην άλλη· ο δρομέας δείχνει περισσότερο το «πριν» ή το «μετά».
+ */
 @Component({
-  selector: 'app-before-after-slider',
+  selector: "app-before-after-slider",
   template: `
     <div class="frame">
       <img class="photo" [src]="after()" alt="Μετά" />
@@ -50,13 +56,19 @@ import { Component, computed, input, signal } from '@angular/core';
   `,
 })
 export class BeforeAfterSliderComponent {
-  readonly before = input.required<string>(); // signed URL
-  readonly after = input.required<string>();
-  readonly position = signal(50); // 0 = όλο «μετά», 100 = όλο «πριν»
-  readonly clip = computed(() => `inset(0 ${100 - this.position()}% 0 0)`);
+  /** Η προσωρινή (signed) διεύθυνση της φωτογραφίας «πριν». */
+  public readonly before = input.required<string>();
+  /** Η προσωρινή (signed) διεύθυνση της φωτογραφίας «μετά». */
+  public readonly after = input.required<string>();
+  /** 0 = όλο «μετά», 100 = όλο «πριν». */
+  public readonly position = signal(START_POSITION);
+  public readonly clip = computed(() => `inset(0 ${100 - this.position()}% 0 0)`);
 
-  onSlide(event: Event): void {
+  /**
+   * Ακολουθεί τον δρομέα.
+   */
+  public onSlide(event: Event): void {
     const value = Number((event.target as HTMLInputElement).value);
-    this.position.set(Number.isFinite(value) ? value : 50);
+    this.position.set(Number.isFinite(value) ? value : START_POSITION);
   }
 }

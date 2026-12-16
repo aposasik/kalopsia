@@ -1,24 +1,36 @@
-import { Interval, overlaps } from './interval';
+import { Interval, overlaps } from "./interval";
 
+const MILLISECONDS_IN_MINUTE = 60_000;
+
+/**
+ * Από τι υπολογίζονται οι ελεύθερες ώρες ενός κομμωτή μια μέρα.
+ */
 export interface SlotQuery {
-  open: Interval; // πότε δουλεύει ο κομμωτής εκείνη τη μέρα
-  busy: Interval[]; // τα ραντεβού που έχει ήδη
-  durationMin: number; // πόσο κρατά η υπηρεσία
-  stepMin: number; // κάθε πόσα λεπτά προτείνουμε ώρα (30 = 10:00, 10:30, 11:00…)
+  /** Πότε δουλεύει ο κομμωτής εκείνη τη μέρα. */
+  open: Interval;
+  /** Τα ραντεβού που έχει ήδη. */
+  busy: Interval[];
+  /** Πόσο κρατά η υπηρεσία. */
+  durationMin: number;
+  /** Κάθε πόσα λεπτά προτείνεται ώρα (30 = 10:00, 10:30, 11:00…). */
+  stepMin: number;
 }
 
-/** Οι ώρες έναρξης όπου χωράει ολόκληρη η υπηρεσία, με χρονική σειρά. */
+/**
+ * Βρίσκει τις ώρες έναρξης όπου χωράει ολόκληρη η υπηρεσία, με χρονική σειρά.
+ * @param query Το ωράριο, τα πιασμένα διαστήματα και η διάρκεια της υπηρεσίας
+ * @returns Οι ελεύθερες ώρες έναρξης
+ */
 export function freeSlots(query: SlotQuery): Date[] {
-  // TODO: προχώρα από το open.start ανά stepMin· κράτα όσα χωράνε και δεν πατάνε σε busy
   const { open, busy, durationMin, stepMin } = query;
   const freeSlots: Date[] = [];
-  const totalMinutes = (open.end.getTime() - open.start.getTime()) / 60000;
+  const totalMinutes = (open.end.getTime() - open.start.getTime()) / MILLISECONDS_IN_MINUTE;
 
-  for (let i = 0; i <= totalMinutes; i += stepMin) {
-    const slotStart = new Date(open.start.getTime() + i * 60000);
-    const slotEnd = new Date(slotStart.getTime() + durationMin * 60000);
+  for (let minutesFromOpening = 0; minutesFromOpening <= totalMinutes; minutesFromOpening += stepMin) {
+    const slotStart = new Date(open.start.getTime() + minutesFromOpening * MILLISECONDS_IN_MINUTE);
+    const slotEnd = new Date(slotStart.getTime() + durationMin * MILLISECONDS_IN_MINUTE);
 
-    if (slotEnd <= open.end && !busy.some((b) => overlaps({ start: slotStart, end: slotEnd }, b))) {
+    if (slotEnd <= open.end && !busy.some((busySlot) => overlaps({ start: slotStart, end: slotEnd }, busySlot))) {
       freeSlots.push(slotStart);
     }
   }

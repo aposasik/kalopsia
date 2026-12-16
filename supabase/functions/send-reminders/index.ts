@@ -1,47 +1,62 @@
 // @ts-nocheck -- Τρέχει σε Deno (Supabase Edge Function), όχι στο Angular/Node του VS Code
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { checkCallerHasSecretKey, createAdminClient } from "../_shared/auth.ts";
+
+/*
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Υπενθυμίσεις 48ω και 24ω πριν από κάθε επιβεβαιωμένο ραντεβού
+ * Την καλεί μόνο το ρολόι της βάσης (pg_cron) με το μυστικό κλειδί. Κανείς άλλος.
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
 
 /** Ένα τμήμα SMS με ελληνικά (UCS-2) χωρά έως 70 χαρακτήρες. */
-export function fitsOneSms(text: string): boolean {
-  return text.length <= 70;
-}
-// "Kalopsia: Ραντεβού αύριο 11:00. Επιβεβαίωση: https://kal.gr/c/9a" = 64 ✓
+const SMS_MAX_CHARACTERS = 70;
+/** Πόσα ms έχει μια ώρα. */
+const HOUR_MS = 3_600_000;
+/** Πόσο μπροστά κοιτάμε. */
+const LOOKAHEAD_HOURS = 48;
+/** Κάτω από τόσες ώρες, η υπενθύμιση είναι η «24ω». */
+const LAST_REMINDER_HOURS = 24;
 
-Deno.serve(async () => {
-  const secretKeys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!);
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, secretKeys['default']);
+/**
+ * Χωρά το μήνυμα σε ένα SMS;
+ * @param text Το κείμενο
+ */
+export function fitsOneSms(text: string): boolean {
+  return text.length <= SMS_MAX_CHARACTERS;
+}
+
+Deno.serve(async (request) => {
+  const caller = checkCallerHasSecretKey(request);
+  if (!caller.isAllowed) {
+    return caller.response;
+  }
+  const admin = createAdminClient();
 
   const now = Date.now();
-  const in48h = new Date(now + 48 * 3_600_000).toISOString();
-
   const { data: appointments } = await admin
-    .from('appointments')
-    .select('id, starts_at')
-    .eq('status', 'confirmed')
-    .gte('starts_at', new Date(now).toISOString())
-    .lte('starts_at', in48h);
+    .from("appointments")
+    .select("id, starts_at")
+    .eq("status", "confirmed")
+    .is("attendance_confirmed_at", null) // όποιος πάτησε «Θα έρθω» δεν ξαναπαίρνει μήνυμα
+    .gte("starts_at", new Date(now).toISOString())
+    .lte("starts_at", new Date(now + LOOKAHEAD_HOURS * HOUR_MS).toISOString());
 
-  let sent = 0;
-
-  for (const appt of appointments ?? []) {
-    const hoursLeft = (new Date(appt.starts_at).getTime() - now) / 3_600_000;
-    const kind = hoursLeft <= 24 ? 'confirm_24h' : 'confirm_48h';
+  let sentCount = 0;
+  for (const appointment of appointments ?? []) {
+    const hoursLeft = (new Date(appointment.starts_at).getTime() - now) / HOUR_MS;
+    const kind = hoursLeft <= LAST_REMINDER_HOURS ? "confirm_24h" : "confirm_48h";
     const message = `Kalopsia: Ραντεβού σε ${Math.round(hoursLeft)}ω. kalopsia.gr/appointments`;
-
-    if (!fitsOneSms(message)) continue;
-
-    // Γράφουμε πρώτα στο notification_log: αν υπάρχει ήδη (unique), δεν ξαναστέλνουμε
+    if (!fitsOneSms(message)) {
+      continue;
+    }
+    // Πρώτα στο notification_log: αν υπάρχει ήδη (unique), δεν ξαναστέλνεται.
     const { error } = await admin
-      .from('notification_log')
-      .insert({ appointment_id: appt.id, kind, channel: 'sms' });
-
+      .from("notification_log")
+      .insert({ appointment_id: appointment.id, kind, channel: "sms" });
     if (!error) {
-      sent++;
+      sentCount++;
     }
   }
 
-  return new Response(JSON.stringify({ sent }), {
-    headers: { 'Content-Type': 'application/json' },
-    status: 200,
-  });
+  return Response.json({ sent: sentCount });
 });

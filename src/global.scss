@@ -1,37 +1,452 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
-/* Core CSS required for Ionic components to work properly */
+/* Core CSS required for Ionic components */
 @import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
 
-/* Optional CSS utils that can be commented out */
+/* Optional Ionic CSS utilities */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+/* Γραμματοσειρές μέσα στην εφαρμογή (όχι από τη Google): δουλεύουν χωρίς δίκτυο στο κινητό
+   και δεν στέλνουν την IP του πελάτη σε τρίτους. Ο browser κατεβάζει μόνο τα κομμάτια
+   (ελληνικά, λατινικά) που χρειάζεται η σελίδα, χάρη στο unicode-range. */
+@import "@fontsource-variable/literata/index.css";
+@import "@fontsource-variable/inter/index.css";
 
-@import "@ionic/angular/css/palettes/dark.always.css";
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* Χρώματα: δικά μας στο theme/variables.scss (σκούρο από προεπιλογή, .kal-light για φωτεινό). */
+
+/* ==========================================================================
+   Βασική Τυπογραφία & Ελληνικά
+   ========================================================================== */
+html,
+body {
+  font-family: var(--kal-font-sans);
+  /* Αν η γραμματοσειρά δεν έχει φορτώσει ακόμα, η εφεδρική παίρνει το ίδιο ύψος γραμμάτων: δεν «πηδάει» το κείμενο. */
+  font-size-adjust: from-font;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.kal-serif,
+h1,
+h2.kal-section-title,
+.kal-brand {
+  font-family: var(--kal-font-serif);
+  letter-spacing: -0.01em;
+}
+
+.kal-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Κρατάμε πεζά στα κουμπιά για σωστούς ελληνικούς τόνους */
+ion-button,
+ion-segment-button,
+ion-alert .alert-button,
+ion-tab-button {
+  text-transform: none;
+}
+
+/* ==========================================================================
+   Responsive Container (ώστε να μην «τεντώνει» στο desktop)
+   ========================================================================== */
+.kal-container {
+  width: 100%;
+  max-width: var(--kal-max-width-client);
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+}
+
+.kal-container--owner {
+  max-width: var(--kal-max-width-owner);
+}
+
+/* Desktop: η εφαρμογή γίνεται κανονική ιστοσελίδα (όχι «τεντωμένο κινητό»):
+   πιο φαρδύ περιεχόμενο και οι μπάρες τίτλου ευθυγραμμισμένες με αυτό. */
+@media (min-width: 992px) {
+  .kal-container {
+    max-width: var(--kal-max-width-client-desktop);
+    padding: 24px 24px 48px;
+  }
+  .kal-container--owner {
+    max-width: var(--kal-max-width-owner-desktop);
+  }
+}
+
+/* ==========================================================================
+   Header / Toolbar
+   ========================================================================== */
+ion-header.kal-header-clean {
+  box-shadow: none;
+
+  &::after {
+    display: none;
+  }
+
+  ion-toolbar {
+    --background: var(--ion-background-color);
+    --border-width: 0 0 1px 0;
+    --border-color: var(--ion-border-color);
+    --min-height: 56px;
+    --padding-start: 8px;
+    --padding-end: 8px;
+  }
+
+  ion-title {
+    font-family: var(--kal-font-serif);
+    font-size: 1.375rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* ==========================================================================
+   Tab Bar — Λύση στο στρίμωγμα 5 καρτελών σε κινητό 360px
+   ========================================================================== */
+ion-tab-bar {
+  --background: var(--ion-tab-bar-background);
+  --border: 1px solid var(--ion-tab-bar-border-color);
+  height: 62px;
+  padding: 4px 4px env(safe-area-inset-bottom, 0px);
+  contain: layout style;
+}
+
+ion-tab-button {
+  --padding-start: 2px;
+  --padding-end: 2px;
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 0;
+  overflow: hidden;
+
+  ion-icon {
+    font-size: 21px;
+    margin-bottom: 3px;
+  }
+
+  ion-label {
+    font-family: var(--kal-font-sans);
+    font-size: 0.6875rem; // 11px
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    margin: 0;
+  }
+}
+
+/* ==========================================================================
+   Κάρτες, Λίστες & Κουμπιά (Premium & Minimal)
+   ========================================================================== */
+ion-card.kal-card {
+  margin: 0 0 14px;
+  background: var(--kal-surface-card);
+  border: 1px solid var(--ion-border-color);
+  border-radius: var(--kal-radius-md);
+  box-shadow: var(--kal-shadow-soft);
+  overflow: hidden;
+}
+
+ion-list.kal-list-inset {
+  background: transparent;
+  padding: 0;
+  margin: 0;
+
+  ion-item {
+    --background: var(--kal-surface-card);
+    --border-color: var(--ion-item-border-color);
+    --padding-start: 16px;
+    --inner-padding-end: 14px;
+    --min-height: 64px;
+    margin-bottom: 10px;
+    border: 1px solid var(--ion-border-color);
+    border-radius: var(--kal-radius-md);
+    transition: border-color 180ms ease, transform 140ms ease, background-color 180ms ease;
+
+    &::part(native) {
+      border-bottom: none;
+    }
+
+    &:active {
+      transform: scale(0.99);
+    }
+  }
+}
+
+ion-button.kal-btn-primary {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+  --border-radius: var(--kal-radius-pill);
+  --box-shadow: none;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  min-height: 50px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+}
+
+ion-button.kal-btn-outline {
+  --background: transparent;
+  --color: var(--ion-text-color);
+  --border-color: rgba(var(--ion-color-primary-rgb), 0.4);
+  --border-width: 1px;
+  --border-radius: var(--kal-radius-pill);
+  --box-shadow: none;
+  min-height: 46px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Badges & Eyebrows */
+.kal-eyebrow {
+  display: inline-block;
+  font-family: var(--kal-font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kal-sage-text);
+  margin: 0 0 6px;
+}
+
+.kal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--kal-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--kal-surface-subtle);
+  color: var(--kal-text-muted);
+
+  &--sage {
+    background: var(--kal-surface-sage-tint);
+    color: var(--kal-sage-text);
+  }
+}
+
+/* Modal Sheet Styling */
+ion-modal {
+  --border-radius: 24px 24px 0 0;
+  --background: var(--ion-background-color);
+}
+
+/* Καθαρά Banners Επιτυχίας / Σφάλματος */
+.kal-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--kal-radius-sm);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  margin-bottom: 14px;
+
+  &--success {
+    background: rgba(var(--ion-color-success-rgb), 0.16);
+    border: 1px solid rgba(var(--ion-color-success-rgb), 0.32);
+    color: var(--ion-text-color);
+  }
+
+  &--danger {
+    background: rgba(var(--ion-color-danger-rgb), 0.16);
+    border: 1px solid rgba(var(--ion-color-danger-rgb), 0.35);
+    color: var(--ion-text-color);
+  }
+}
+
+/* Φιλικά Inputs */
+ion-input.kal-input,
+ion-textarea.kal-input {
+  --background: var(--kal-surface-card);
+  --border-color: var(--ion-border-color);
+  --highlight-color-focused: var(--ion-color-primary);
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --border-radius: var(--kal-radius-sm);
+  margin-bottom: 12px;
+}
+
+/* Μικρο-εφέ εισόδου (σέβεται reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .kal-fade-up {
+    animation: kalFadeUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes kalFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Desktop (≥992px), στο τέλος για να υπερισχύει ── */
+@media (min-width: 992px) {
+  /* Οι μπάρες τίτλου των σελίδων πελάτη στοιχίζονται με το περιεχόμενο (όχι κολλημένες αριστερά). */
+  app-client-tabs ion-header.kal-header-clean ion-toolbar {
+    --padding-start: max(16px, calc((100vw - var(--kal-max-width-client-desktop)) / 2 + 16px));
+    --padding-end: max(16px, calc((100vw - var(--kal-max-width-client-desktop)) / 2 + 16px));
+  }
+  /* Λίστες υπηρεσιών/προνομίων σε 2 στήλες αντί για μία μακριά στήλη. */
+  .kal-desktop-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .kal-desktop-grid > * {
+    margin: 0 !important;
+  }
+}
+
+/* Το κουμπί «ανενεργό» να διαβάζεται (όχι λασπερό καφέ με σκούρα γράμματα). */
+ion-button.kal-btn-primary.button-disabled {
+  --background: var(--kal-surface-subtle);
+  --color: var(--kal-text-muted);
+  opacity: 1;
+}
+
+/* Μπάρα κύλισης στο χρώμα του θέματος· στο κινητό κρυφή. */
+ion-content::part(scroll) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ion-border-color) transparent;
+}
+@media (max-width: 768px) {
+  ion-content::part(scroll) {
+    scrollbar-width: none;
+  }
+}
+
+/* Desktop: οι σελίδες πελάτη δεν χρειάζονται δεύτερη μπάρα τίτλου κάτω από το πάνω μενού. */
+@media (min-width: 992px) {
+  app-client-tabs ion-header.kal-header-clean {
+    display: none;
+  }
+}
+
+/* Το ion-card βάζει από μόνο του γκρι χρώμα κειμένου· οι τίτλοι μας να είναι καθαροί. */
+ion-card.kal-card {
+  --color: var(--ion-text-color);
+  color: var(--ion-text-color);
+}
+ion-card.kal-card :is(h1, h2, h3) {
+  color: var(--ion-text-color);
+}
+
+/* Κοινό «εξώφυλλο» σελίδας: φωτογραφία + σκούρο gradient + τίτλος (Ραντεβού, My Hair, Προφίλ). */
+.kal-page-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--kal-radius-lg, 16px);
+  border: 1px solid var(--ion-border-color);
+  padding: 28px 20px 20px;
+  margin: 12px 0 20px;
+  min-height: 150px;
+  display: flex;
+  align-items: flex-end;
+  color: #efe9e4;
+}
+.kal-page-hero > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kal-page-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 21, 19, 0.15), rgba(20, 21, 19, 0.92));
+}
+.kal-page-hero > .inner {
+  position: relative;
+  z-index: 1;
+}
+.kal-page-hero h1 {
+  margin: 4px 0 4px;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  color: #efe9e4;
+}
+.kal-page-hero p {
+  margin: 0;
+  color: rgba(239, 233, 228, 0.8);
+  font-size: 0.92rem;
+}
+@media (min-width: 992px) {
+  .kal-page-hero {
+    min-height: 200px;
+    padding: 36px 32px 28px;
+    background: none;
+  }
+  .kal-page-hero::after {
+    background: linear-gradient(90deg, rgba(20, 21, 19, 0.94) 35%, rgba(20, 21, 19, 0.35));
+  }
+}
+/* Δύο στήλες στον υπολογιστή: περιεχόμενο + στενή στήλη δεξιά. */
+.kal-two-col {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 992px) {
+  .kal-two-col {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 28px;
+  }
+  .kal-two-col > aside {
+    position: sticky;
+    top: 16px;
+  }
+}
+.kal-side-card {
+  overflow: hidden;
+  border-radius: var(--kal-radius-lg, 16px);
+  border: 1px solid var(--ion-border-color);
+  background: var(--kal-surface-card);
+}
+.kal-side-card > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.kal-side-card > .body {
+  padding: 16px 18px 18px;
+}
+.kal-side-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+.kal-side-card p {
+  margin: 0 0 14px;
+  color: var(--kal-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* Παράθυρο κράτησης στον υπολογιστή: κεντραρισμένο, αρκετά ψηλό για ώρες + κουμπί. */
+@media (min-width: 992px) {
+  ion-modal.booking-modal {
+    --width: 600px;
+    --height: min(780px, 90vh);
+    --border-radius: 18px;
+  }
+}

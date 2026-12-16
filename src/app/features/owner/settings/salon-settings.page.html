@@ -1,0 +1,136 @@
+<ion-header class="kal-header-clean">
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/owner" text=""></ion-back-button>
+        </ion-buttons>
+        <ion-title>Ρυθμίσεις</ion-title>
+    </ion-toolbar>
+    <ion-toolbar class="tabs-bar">
+        <ion-segment [value]="tab()" (ionChange)="showTab($any($event.detail.value))">
+            <ion-segment-button [value]="SettingsTabs.SERVICES"><ion-label>Υπηρεσίες</ion-label></ion-segment-button>
+            <ion-segment-button [value]="SettingsTabs.STYLISTS"><ion-label>Κομμωτές</ion-label></ion-segment-button>
+            <ion-segment-button [value]="SettingsTabs.HOURS"><ion-label>Ωράριο</ion-label></ion-segment-button>
+        </ion-segment>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+    <div class="kal-container kal-container--owner">
+        @if (message(); as text) {
+        <p class="status" role="status">{{ text }}</p>
+        }
+
+        @switch (tab()) {
+        @case (SettingsTabs.SERVICES) {
+        <header class="intro">
+            <span class="kal-eyebrow">Τιμοκατάλογος</span>
+            <h1 class="kal-serif">Υπηρεσίες</h1>
+            <p>Ό,τι αλλάζεις εδώ το βλέπουν οι πελάτες στην κράτηση. Τίποτα δεν σβήνεται· απλώς κρύβεται.</p>
+        </header>
+
+        <div class="service-grid">
+            @for (service of services(); track $index; let serviceIndex = $index) {
+            <section class="service-card" [class.hidden-service]="!service.isActive">
+                <div class="service-head">
+                    <span class="service-icon"><ion-icon [name]="service.byRequest ? 'sparkles-outline' : 'cut-outline'"></ion-icon></span>
+                    <ion-input class="name-input" aria-label="Όνομα υπηρεσίας" placeholder="Όνομα υπηρεσίας"
+                        [value]="service.name"
+                        (ionInput)="editService(serviceIndex, { name: $event.detail.value ?? '' })"></ion-input>
+                    @if (service.byRequest) {
+                    <span class="kal-pill kal-pill--sage">με αίτημα</span>
+                    }
+                    @if (!service.isActive) {
+                    <span class="kal-pill">κρυφή</span>
+                    }
+                </div>
+
+                <div class="numbers">
+                    <label class="field">
+                        <span>Τιμή €</span>
+                        <ion-input inputmode="decimal" aria-label="Τιμή σε ευρώ"
+                            [value]="service.priceCents >= 0 ? service.priceCents / PERCENT : ''"
+                            (ionInput)="editPrice(serviceIndex, $event.detail.value)"></ion-input>
+                    </label>
+                    <label class="field">
+                        <span>Λεπτά</span>
+                        <ion-input type="number" aria-label="Διάρκεια σε λεπτά" [value]="service.durationMin"
+                            (ionInput)="editService(serviceIndex, { durationMin: +($event.detail.value ?? 0) })"></ion-input>
+                    </label>
+                    <label class="field">
+                        <span>Προκ. %</span>
+                        <ion-input type="number" aria-label="Προκαταβολή σε ποσοστό" [value]="service.depositRate * PERCENT"
+                            (ionInput)="editService(serviceIndex, { depositRate: +($event.detail.value ?? 0) / PERCENT })"></ion-input>
+                    </label>
+                </div>
+
+                <div class="switches">
+                    <ion-toggle class="wrap-toggle" [checked]="service.byRequest"
+                        (ionChange)="editService(serviceIndex, { byRequest: $event.detail.checked })">Μόνο με αίτημα και selfie</ion-toggle>
+                    <ion-toggle class="wrap-toggle" [checked]="service.isActive"
+                        (ionChange)="editService(serviceIndex, { isActive: $event.detail.checked })">Φαίνεται στους πελάτες</ion-toggle>
+                </div>
+
+                <ion-button class="kal-btn-primary save" size="small" (click)="saveService(service)">Αποθήκευση</ion-button>
+            </section>
+            }
+        </div>
+        <ion-button class="kal-btn-outline add" expand="block" (click)="addService()">
+            <ion-icon slot="start" name="add-outline"></ion-icon>Νέα υπηρεσία
+        </ion-button>
+        }
+
+        @case (SettingsTabs.STYLISTS) {
+        <header class="intro">
+            <span class="kal-eyebrow">Ομάδα</span>
+            <h1 class="kal-serif">Κομμωτές</h1>
+            <p>Όποιος δεν «Δουλεύει» δεν εμφανίζεται στην κράτηση.</p>
+        </header>
+
+        <div class="stylist-list">
+            @for (stylist of stylists(); track $index; let stylistIndex = $index) {
+            <section class="stylist-row" [class.hidden-service]="!stylist.isActive">
+                <span class="avatar">{{ (stylist.name || '?').charAt(0) }}</span>
+                <ion-input class="name-input" aria-label="Όνομα κομμωτή" placeholder="Όνομα" [value]="stylist.name"
+                    (ionInput)="editStylist(stylistIndex, { name: $event.detail.value ?? '' })"></ion-input>
+                <ion-toggle [checked]="stylist.isActive"
+                    (ionChange)="editStylist(stylistIndex, { isActive: $event.detail.checked })">Δουλεύει</ion-toggle>
+                <ion-button class="kal-btn-primary" size="small" (click)="saveStylist(stylist)">Αποθήκευση</ion-button>
+            </section>
+            }
+        </div>
+        <ion-button class="kal-btn-outline add" expand="block" (click)="addStylist()">
+            <ion-icon slot="start" name="add-outline"></ion-icon>Νέος κομμωτής
+        </ion-button>
+        }
+
+        @case (SettingsTabs.HOURS) {
+        <header class="intro">
+            <span class="kal-eyebrow">Εβδομάδα</span>
+            <h1 class="kal-serif">Ωράριο</h1>
+            <p>Από αυτό βγαίνουν οι ελεύθερες ώρες και το «Ανοιχτά τώρα» στην Αρχική.</p>
+        </header>
+
+        <section class="hours-card">
+            @for (row of week(); track row.weekday) {
+            <div class="hours-row" [class.closed]="!row.isOpen">
+                <ion-toggle [checked]="row.isOpen" justify="start"
+                    (ionChange)="editDay(row.weekday, { isOpen: $event.detail.checked })">{{ row.dayName }}</ion-toggle>
+                @if (row.isOpen) {
+                <div class="times">
+                    <ion-input type="time" aria-label="Ανοίγει" [value]="row.open"
+                        (ionInput)="editDay(row.weekday, { open: $event.detail.value ?? '' })"></ion-input>
+                    <span class="dash">–</span>
+                    <ion-input type="time" aria-label="Κλείνει" [value]="row.close"
+                        (ionInput)="editDay(row.weekday, { close: $event.detail.value ?? '' })"></ion-input>
+                </div>
+                } @else {
+                <span class="closed-label">Κλειστά</span>
+                }
+            </div>
+            }
+        </section>
+        <ion-button class="kal-btn-primary add" expand="block" (click)="saveHours()">Αποθήκευση ωραρίου</ion-button>
+        }
+        }
+    </div>
+</ion-content>

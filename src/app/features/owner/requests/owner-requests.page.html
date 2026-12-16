@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="kal-header-clean">
     <ion-toolbar>
         <ion-buttons slot="start">
             <ion-back-button defaultHref="/owner" text=""></ion-back-button>
@@ -7,35 +7,80 @@
     </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-    @if (problem(); as message) {
-    <p class="problem" role="alert">{{ message }}</p>
-    }
-    @for (request of requests(); track request.id) {
-    <ion-card [class.done]="request.status !== 'new'">
-        @if (photoUrls()[request.id]; as src) {
-        <img [src]="src" [alt]="'Η φωτογραφία της/του ' + request.clientName" />
-        }
-        <ion-card-header>
-            <ion-card-subtitle>{{ request.serviceName }} · {{ request.createdAt | date: 'd/M HH:mm'
-                }}</ion-card-subtitle>
-            <ion-card-title>{{ request.clientName }}</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-            <p>{{ request.wish }}</p>
-            @if (request.preferred) {
-            <p class="when">Βολεύει: {{ request.preferred }}</p>
-            }
-            <div class="actions">
-                <ion-button size="small" (click)="reply(request)">Απάντηση ({{ request.channel }})</ion-button>
-                @if (request.status === 'new') {
-                <ion-button size="small" fill="outline" (click)="mark(request, 'answered')">Απαντήθηκε</ion-button>
+<ion-content>
+    <div class="kal-container kal-container--owner">
+        <header class="intro">
+            <span class="kal-eyebrow">Με selfie</span>
+            <h1 class="kal-serif">Αιτήματα πελατών</h1>
+            <p>
+                @if (newCount() > 0) {
+                <strong>{{ newCount() }} {{ newCount() === 1 ? 'νέο' : 'νέα' }}</strong> ·
                 }
-                <ion-button size="small" fill="clear" color="danger" (click)="remove(request)">Διαγραφή</ion-button>
+                Απάντησε μέσα σε 24 ώρες· με την έγκριση φεύγει link για την προκαταβολή.
+            </p>
+        </header>
+
+        @if (problem(); as message) {
+        <p class="kal-banner kal-banner--danger" role="alert">{{ message }}</p>
+        }
+
+        <div class="request-grid">
+            @for (request of requests(); track request.id) {
+            <article class="request-card" [class.done]="request.status !== RequestStatuses.NEW">
+                <div class="photo">
+                    @if (photoUrls()[request.id]; as src) {
+                    <img [src]="src" [alt]="'Η φωτογραφία της/του ' + request.clientName" />
+                    } @else {
+                    <span class="no-photo"><ion-icon name="image-outline"></ion-icon></span>
+                    }
+                    @switch (request.status) {
+                    @case (RequestStatuses.NEW) { <span class="status status--new">Νέο</span> }
+                    @case (RequestStatuses.ANSWERED) { <span class="status">Απαντήθηκε</span> }
+                    @case (RequestStatuses.APPROVED) { <span class="status status--ok">Εγκρίθηκε</span> }
+                    @case (RequestStatuses.DECLINED) { <span class="status">Απορρίφθηκε</span> }
+                    }
+                </div>
+
+                <div class="body">
+                    <p class="meta">{{ request.serviceName }} · {{ request.createdAt | date: 'd/M, HH:mm' }}</p>
+                    <h2 class="kal-serif">{{ request.clientName }}</h2>
+                    <p class="wish">«{{ request.wish }}»</p>
+                    @if (request.preferred) {
+                    <p class="when"><ion-icon name="calendar-outline"></ion-icon>Βολεύει: {{ request.preferred }}</p>
+                    }
+                    @if (request.status === RequestStatuses.APPROVED) {
+                    <p class="when ok"><ion-icon name="checkmark-circle-outline"></ion-icon>Περιμένει την προκαταβολή.</p>
+                    }
+
+                    <div class="actions">
+                        <ion-button class="kal-btn-outline" fill="outline" size="small" (click)="reply(request)">
+                            <ion-icon slot="start" name="chatbubble-ellipses-outline"></ion-icon>Απάντηση · <span class="channel">{{ request.channel }}</span>
+                        </ion-button>
+                        @if (canApprove(request)) {
+                        <ion-button class="kal-btn-primary" size="small" (click)="approve(request)">
+                            <ion-icon slot="start" name="checkmark-outline"></ion-icon>Έγκριση &amp; link προκαταβολής
+                        </ion-button>
+                        }
+                        @if (paymentLinks()[request.id]; as paymentUrl) {
+                        <ion-button class="kal-btn-outline" fill="outline" size="small" (click)="sendPaymentLink(request, paymentUrl)">
+                            <ion-icon slot="start" name="link-outline"></ion-icon>Ξαναστείλε το link
+                        </ion-button>
+                        }
+                    </div>
+                    <div class="minor">
+                        @if (request.status === RequestStatuses.NEW) {
+                        <ion-button fill="clear" size="small" (click)="mark(request, RequestStatuses.ANSWERED)">Σημείωσε ως απαντημένο</ion-button>
+                        }
+                        <ion-button fill="clear" size="small" color="danger" (click)="remove(request)">Διαγραφή</ion-button>
+                    </div>
+                </div>
+            </article>
+            } @empty {
+            <div class="empty">
+                <ion-icon name="sparkles-outline"></ion-icon>
+                <p>Δεν υπάρχουν αιτήματα ακόμα.</p>
             </div>
-        </ion-card-content>
-    </ion-card>
-    } @empty {
-    <p class="empty">Δεν υπάρχουν αιτήματα.</p>
-    }
+            }
+        </div>
+    </div>
 </ion-content>

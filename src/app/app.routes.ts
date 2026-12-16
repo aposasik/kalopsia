@@ -1,77 +1,65 @@
-import { Routes } from '@angular/router';
-import { ownerGuard } from './features/owner/owner.guard';
+import { Routes } from "@angular/router";
+import { ownerGuard } from "./features/owner/owner.guard";
 
 export const routes: Routes = [
   {
-    path: 'owner/login',
+    path: "owner/login",
+    data: { preload: false },
     loadComponent: () =>
-      import('./features/owner/login/owner-login.page').then((m) => m.OwnerLoginPage),
+      import("./features/owner/login/owner-login.page").then((loadedFile) => loadedFile.OwnerLoginPage),
   },
   {
-    path: 'owner',
+    path: "owner",
     canActivate: [ownerGuard],
-    children: [
-      {
-        path: '',
-        loadComponent: () =>
-          import('./features/owner/dashboard/owner-dashboard.page').then(
-            (m) => m.OwnerDashboardPage,
-          ),
-      },
-      {
-        path: 'calendar',
-        loadComponent: () =>
-          import('./features/owner/calendar/owner-calendar.page').then((m) => m.OwnerCalendarPage),
-      },
-      {
-        path: 'requests',
-        loadComponent: () =>
-          import('./features/owner/requests/owner-requests.page').then((m) => m.OwnerRequestsPage),
-      },
-      {
-        path: 'clients/:id',
-        loadComponent: () =>
-          import('./features/owner/clients/client-detail.page').then((m) => m.ClientDetailPage),
-      },
-    ],
+    data: { preload: false },
+    loadChildren: () => import("./features/owner/owner.routes").then((loadedFile) => loadedFile.OWNER_ROUTES),
   },
   {
-    path: '',
+    path: "",
     loadComponent: () =>
-      import('./features/client/shell/client-tabs.component').then((m) => m.ClientTabsComponent),
+      import("./features/client/shell/client-tabs.component").then((loadedFile) => loadedFile.ClientTabsComponent),
     children: [
       {
-        path: 'home',
-        loadComponent: () =>
-          import('./features/client/booking/booking.page').then((m) => m.BookingPage),
+        path: "home",
+        loadComponent: () => import("./features/client/home/home.page").then((loadedFile) => loadedFile.HomePage),
       },
       {
-        path: 'request/:serviceId',
+        path: "booking",
         loadComponent: () =>
-          import('./features/client/request/request.page').then((m) => m.RequestPage),
+          import("./features/client/booking/booking.page").then((loadedFile) => loadedFile.BookingPage),
       },
       {
-        path: 'appointments',
+        path: "request/:serviceId",
         loadComponent: () =>
-          import('./features/client/appointments/appointments.page').then(
-            (m) => m.AppointmentsPage,
+          import("./features/client/request/request.page").then((loadedFile) => loadedFile.RequestPage),
+      },
+      {
+        path: "payment-return/:id",
+        loadComponent: () =>
+          import("./features/client/booking/payment-return.page").then((loadedFile) => loadedFile.PaymentReturnPage),
+      },
+      {
+        path: "appointments",
+        loadComponent: () =>
+          import("./features/client/appointments/appointments.page").then(
+            (loadedFile) => loadedFile.AppointmentsPage,
           ),
       },
       {
-        path: 'my-hair',
+        path: "my-hair",
         loadComponent: () =>
-          import('./features/client/my-hair/my-hair.page').then((m) => m.MyHairPage),
+          import("./features/client/my-hair/my-hair.page").then((loadedFile) => loadedFile.MyHairPage),
       },
       {
-        path: 'perks',
-        loadComponent: () => import('./features/client/perks/perks.page').then((m) => m.PerksPage),
+        path: "perks",
+        loadComponent: () => import("./features/client/perks/perks.page").then((loadedFile) => loadedFile.PerksPage),
       },
       {
-        path: 'profile',
+        path: "profile",
         loadComponent: () =>
-          import('./features/client/profile/profile.page').then((m) => m.ProfilePage),
+          import("./features/client/profile/profile.page").then((loadedFile) => loadedFile.ProfilePage),
       },
-      { path: '', redirectTo: 'home', pathMatch: 'full' },
+      { path: "", redirectTo: "home", pathMatch: "full" },
     ],
   },
 ];

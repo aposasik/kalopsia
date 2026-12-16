@@ -1,44 +1,70 @@
-import { Injectable } from '@angular/core';
+import { Injectable } from "@angular/core";
 
-import { OwnerRequest, OwnerRequestsGateway, RequestStatus } from './owner-requests';
+import { ApprovedRequest, OwnerRequest, OwnerRequestsGateway, RequestStatuses } from "./owner-requests";
+import { ReplyChannels } from "./request-gateway";
 
-/** Demo: ένα αίτημα στη μνήμη, χωρίς φωτογραφία. */
+/**
+ * Demo: ένα αίτημα στη μνήμη, χωρίς φωτογραφία.
+ */
 @Injectable()
 export class DemoOwnerRequestsGateway extends OwnerRequestsGateway {
   private requests: OwnerRequest[] = [
     {
-      id: 'demo-1',
-      serviceName: 'Balayage',
-      wish: 'Θέλω ξανθές ανταύγειες, όχι πολύ έντονες',
-      preferred: 'Πέμπτη πρωί',
-      channel: 'viber',
-      clientName: 'Άννα Δοκιμή',
-      clientPhone: '6900000001',
-      photoPath: '11111111-1111-1111-1111-111111111111.jpg',
+      id: "demo-1",
+      serviceName: "Balayage",
+      wish: "Θέλω ξανθές ανταύγειες, όχι πολύ έντονες",
+      preferred: "Πέμπτη πρωί",
+      channel: ReplyChannels.VIBER,
+      clientName: "Άννα Δοκιμή",
+      clientPhone: "6900000001",
+      photoPath: "11111111-1111-1111-1111-111111111111.jpg",
       createdAt: new Date(),
-      status: 'new',
+      status: RequestStatuses.NEW,
     },
   ];
 
-  async load(): Promise<OwnerRequest[]> {
+  /**
+   * Δίνει αντίγραφο των αιτημάτων της μνήμης.
+   */
+  public async load(): Promise<OwnerRequest[]> {
     return [...this.requests];
   }
 
-  async photoUrl(): Promise<string | null> {
-    return null;
+  /**
+   * Το demo δείχνει μια έτοιμη εικόνα μαλλιών, για να φαίνεται πώς μοιάζει ένα αίτημα.
+   */
+  public async photoUrl(): Promise<string | null> {
+    return "assets/img/balayage.jpg";
   }
 
-  async setStatus(id: string, status: RequestStatus): Promise<boolean> {
+  /**
+   * Αλλάζει την κατάσταση στη μνήμη.
+   */
+  public async setStatus(id: string, status: RequestStatuses): Promise<boolean> {
     this.requests = this.requests.map((request) => (request.id === id ? { ...request, status } : request));
     return true;
   }
 
-  async remove(request: OwnerRequest): Promise<boolean> {
+  /**
+   * Εγκρίνει στη μνήμη με ψεύτικο link (30% των 90 € του Balayage του demo).
+   */
+  public async approve(id: string): Promise<ApprovedRequest | null> {
+    await this.setStatus(id, RequestStatuses.APPROVED);
+    return { url: `https://example.com/demo-pay/${id}`, depositCents: 2700 };
+  }
+
+  /**
+   * Σβήνει το αίτημα από τη μνήμη.
+   */
+  public async remove(request: OwnerRequest): Promise<boolean> {
     this.requests = this.requests.filter((item) => item.id !== request.id);
     return true;
   }
 
-  watchNew(): () => void {
-    return () => undefined; // στο demo δεν έρχονται νέα αιτήματα
+  /**
+   * Στο demo δεν έρχονται νέα αιτήματα.
+   */
+  public watchNew(): () => void {
+    return () => undefined;
   }
 }

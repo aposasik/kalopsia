@@ -1,6 +1,6 @@
-// Polyfills for running unit tests under jsdom (the default Vitest environment).
-// Ionic components such as ion-menu and ion-split-pane query `window.matchMedia`,
-// which jsdom does not implement.
+// Συμπληρώματα (polyfills) για να τρέχουν τα τεστ μέσα στο jsdom (το περιβάλλον του Vitest).
+// Κομμάτια του Ionic όπως το ion-menu και το ion-split-pane ρωτούν το `window.matchMedia`,
+// που το jsdom δεν το έχει.
 if (!window.matchMedia) {
   window.matchMedia = (query: string): MediaQueryList =>
     ({

@@ -1,18 +1,18 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
+// Αυτό το αρχείο αντικαθίσταται στο build μέσω του `fileReplacements`.
+// Το `ng build` βάζει το `environment.prod.ts` στη θέση του `environment.ts`.
+// Η λίστα των αντικαταστάσεων είναι στο `angular.json`.
 
 export const environment = {
   production: false,
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: "",
+  supabaseKey: "",
 };
 
 /*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
+ * Για πιο εύκολο debugging στην ανάπτυξη, μπορείς να κάνεις import το παρακάτω αρχείο
+ * ώστε να κρύβονται από τα σφάλματα γραμμές του zone όπως `zone.run`, `zoneDelegate.invokeTask`.
  *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
+ * Στην παραγωγή αυτό το import μένει σε σχόλιο, γιατί επιβαρύνει
+ * την ταχύτητα όταν πεταχτεί σφάλμα.
  */
 // import 'zone.js/plugins/zone-error';  // Included with Angular CLI.

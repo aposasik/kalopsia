@@ -1,20 +1,322 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
-:root.ios,
-:root.md {
-  --ion-background-color: #17141a;
-  --ion-background-color-rgb: 23, 20, 26;
-  --ion-text-color: #efe9e4;
-  --ion-text-color-rgb: 239, 233, 228;
-  --ion-color-primary: #c9a46a;
-  --ion-color-primary-rgb: 201, 164, 106;
-  --ion-color-primary-contrast: #241a0c;
-  --ion-color-primary-contrast-rgb: 36, 26, 12;
-  --ion-color-primary-shade: #b1905d;
-  --ion-color-primary-tint: #cead79;
-  --ion-toolbar-background: #1f1a23;
-  --ion-tab-bar-background: #1f1a23;
-  --ion-item-background: #2a2430;
-  --ion-card-background: #2a2430;
-  --ion-border-color: #3a3242;
+// Kalopsia — ΣΚΟΥΡΟ θέμα από προεπιλογή, ΦΩΤΕΙΝΟ με class .kal-light στο <html> (το αλλάζει το Appearance).
+// Χρώματα εγκεκριμένα 14/12 (06-plano.md): σκούρο = ανθρακί #141513 + κρεμ κουμπί #EFE6D4 + πράσινο στις λεπτομέρειες·
+// φωτεινό = κρεμ #F2ECE3 + πράσινο κουμπί #4F5946. Το δικό τους πράσινο #6F7B63 με άσπρα γράμματα βγαίνει 4,48:1,
+// κάτω από το 4,5 του WCAG, γι' αυτό τα κουμπιά παίρνουν το πιο σκούρο #4F5946.
+// Γραμματοσειρές: Literata στους τίτλους, Inter στο κείμενο (και οι δύο με ελληνικά, μέσα στην εφαρμογή: global.scss).
+
+:root {
+  /* Τυπογραφία */
+  --kal-font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
+  --kal-font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ion-font-family: var(--kal-font-sans);
+  /* Τα κουμπιά, οι λίστες και οι μπάρες κύλισης του browser ακολουθούν το θέμα. */
+  color-scheme: dark;
+
+  /* Αποστάσεις & Καμπύλες */
+  --kal-radius-sm: 10px;
+  --kal-radius-md: 16px;
+  --kal-radius-lg: 22px;
+  --kal-radius-pill: 999px;
+  --kal-max-width-client: 540px;
+  --kal-max-width-owner: 920px;
+  --kal-max-width-client-desktop: 1040px;
+  --kal-max-width-owner-desktop: 1240px;
+
+  /* Σκούρο: ανθρακί φόντο, κρεμ κουμπιά, πράσινο στις λεπτομέρειες */
+  --ion-background-color: #141513;
+  --ion-background-color-rgb: 20, 21, 19;
+  --ion-text-color: #efe9df;
+  --ion-text-color-rgb: 239, 233, 223;
+
+  --kal-text-muted: #b2ada3;
+  --kal-surface-card: #1c1d1a;
+  --kal-surface-subtle: #252622;
+  --kal-surface-sage-tint: rgba(163, 176, 148, 0.14);
+  --kal-sage-text: #b5c1a7;
+  --kal-shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --kal-shadow-sticky: 0 -4px 20px rgba(0, 0, 0, 0.45);
+
+  --ion-color-primary: #efe6d4;
+  --ion-color-primary-rgb: 239, 230, 212;
+  --ion-color-primary-contrast: #141513;
+  --ion-color-primary-contrast-rgb: 20, 21, 19;
+  --ion-color-primary-shade: #d2cabb;
+  --ion-color-primary-tint: #f1e9d8;
+
+  --ion-color-secondary: #a3b094;
+  --ion-color-secondary-rgb: 163, 176, 148;
+  --ion-color-secondary-contrast: #141513;
+  --ion-color-secondary-contrast-rgb: 20, 21, 19;
+  --ion-color-secondary-shade: #8f9b82;
+  --ion-color-secondary-tint: #acb89f;
+
+  --ion-color-tertiary: #b5c1a7;
+  --ion-color-tertiary-rgb: 181, 193, 167;
+  --ion-color-tertiary-contrast: #141513;
+  --ion-color-tertiary-contrast-rgb: 20, 21, 19;
+  --ion-color-tertiary-shade: #9faa93;
+  --ion-color-tertiary-tint: #bcc7b0;
+
+  --ion-color-success: #6bae84;
+  --ion-color-success-rgb: 107, 174, 132;
+  --ion-color-success-contrast: #131518;
+  --ion-color-success-contrast-rgb: 19, 21, 24;
+  --ion-color-success-shade: #5e9974;
+  --ion-color-success-tint: #7ab690;
+
+  --ion-color-warning: #e0b065;
+  --ion-color-warning-rgb: 224, 176, 101;
+  --ion-color-warning-contrast: #131518;
+  --ion-color-warning-contrast-rgb: 19, 21, 24;
+  --ion-color-warning-shade: #c59b59;
+  --ion-color-warning-tint: #e3b874;
+
+  --ion-color-danger: #e57a7a;
+  --ion-color-danger-rgb: 229, 122, 122;
+  --ion-color-danger-contrast: #131518;
+  --ion-color-danger-contrast-rgb: 19, 21, 24;
+  --ion-color-danger-shade: #ca6b6b;
+  --ion-color-danger-tint: #e88787;
+
+  --ion-color-medium: #b3aca4;
+  --ion-color-medium-rgb: 179, 172, 164;
+  --ion-color-medium-contrast: #131518;
+  --ion-color-medium-contrast-rgb: 19, 21, 24;
+  --ion-color-medium-shade: #9e978f;
+  --ion-color-medium-tint: #bbb4ad;
+
+  --ion-color-light: #252622;
+  --ion-color-light-rgb: 37, 38, 34;
+  --ion-color-light-contrast: #efe9df;
+  --ion-color-light-contrast-rgb: 239, 233, 223;
+  --ion-color-light-shade: #202327;
+  --ion-color-light-tint: #3a3d42;
+
+  --ion-toolbar-background: #141513;
+  --ion-toolbar-color: #efe9df;
+  --ion-toolbar-border-color: #2c2e29;
+  --ion-tab-bar-background: #181916;
+  --ion-tab-bar-border-color: #2c2e29;
+  --ion-tab-bar-color: #a29e95;
+  --ion-tab-bar-color-selected: #efe6d4;
+  --ion-card-background: #1c1d1a;
+  --ion-item-background: #1c1d1a;
+  --ion-item-border-color: #2c2e29;
+  --ion-border-color: #2c2e29;
+
+  /* Κλίμακα αποχρώσεων: το Ionic τη χρησιμοποιεί για τίτλους καρτών, υπότιτλους, περιγράμματα. */
+  --ion-color-step-50: #1e2022;
+  --ion-background-color-step-50: #1e2022;
+  --ion-text-color-step-50: #e4deda;
+  --ion-color-step-100: #292a2c;
+  --ion-background-color-step-100: #292a2c;
+  --ion-text-color-step-100: #d9d4d0;
+  --ion-color-step-150: #343537;
+  --ion-background-color-step-150: #343537;
+  --ion-text-color-step-150: #cec9c5;
+  --ion-color-step-200: #3f3f41;
+  --ion-background-color-step-200: #3f3f41;
+  --ion-text-color-step-200: #c3bfbb;
+  --ion-color-step-250: #4a4a4b;
+  --ion-background-color-step-250: #4a4a4b;
+  --ion-text-color-step-250: #b8b4b1;
+  --ion-color-step-300: #555555;
+  --ion-background-color-step-300: #555555;
+  --ion-text-color-step-300: #ada9a7;
+  --ion-color-step-350: #605f5f;
+  --ion-background-color-step-350: #605f5f;
+  --ion-text-color-step-350: #a29f9d;
+  --ion-color-step-400: #6b6a6a;
+  --ion-background-color-step-400: #6b6a6a;
+  --ion-text-color-step-400: #979492;
+  --ion-color-step-450: #767474;
+  --ion-background-color-step-450: #767474;
+  --ion-text-color-step-450: #8c8a88;
+  --ion-color-step-500: #817f7e;
+  --ion-background-color-step-500: #817f7e;
+  --ion-text-color-step-500: #817f7e;
+  --ion-color-step-550: #8c8a88;
+  --ion-background-color-step-550: #8c8a88;
+  --ion-text-color-step-550: #767474;
+  --ion-color-step-600: #979492;
+  --ion-background-color-step-600: #979492;
+  --ion-text-color-step-600: #6b6a6a;
+  --ion-color-step-650: #a29f9d;
+  --ion-background-color-step-650: #a29f9d;
+  --ion-text-color-step-650: #605f5f;
+  --ion-color-step-700: #ada9a7;
+  --ion-background-color-step-700: #ada9a7;
+  --ion-text-color-step-700: #555555;
+  --ion-color-step-750: #b8b4b1;
+  --ion-background-color-step-750: #b8b4b1;
+  --ion-text-color-step-750: #4a4a4b;
+  --ion-color-step-800: #c3bfbb;
+  --ion-background-color-step-800: #c3bfbb;
+  --ion-text-color-step-800: #3f3f41;
+  --ion-color-step-850: #cec9c5;
+  --ion-background-color-step-850: #cec9c5;
+  --ion-text-color-step-850: #343537;
+  --ion-color-step-900: #d9d4d0;
+  --ion-background-color-step-900: #d9d4d0;
+  --ion-text-color-step-900: #292a2c;
+  --ion-color-step-950: #e4deda;
+  --ion-background-color-step-950: #e4deda;
+  --ion-text-color-step-950: #1e2022;
+}
+
+/* ==========================================================================
+   ΦΩΤΕΙΝΟ — κρεμ φόντο, πράσινα κουμπιά
+   Ενεργοποίηση: document.documentElement.classList.toggle('kal-light', true)
+   ========================================================================== */
+
+:root.kal-light {
+  color-scheme: light;
+
+  --ion-background-color: #f2ece3;
+  --ion-background-color-rgb: 242, 236, 227;
+
+  --ion-text-color: #1f211e;
+  --ion-text-color-rgb: 31, 33, 30;
+
+  --kal-text-muted: #55594f;
+  --kal-surface-card: #fbf8f3;
+  --kal-surface-subtle: #e8e1d6;
+  --kal-surface-sage-tint: rgba(79, 89, 70, 0.12);
+  --kal-sage-text: #4f5946;
+  --kal-shadow-soft: 0 6px 24px rgba(41, 43, 41, 0.05);
+  --kal-shadow-sticky: 0 -4px 20px rgba(41, 43, 41, 0.06);
+
+  /* Primary: το πράσινο των κουμπιών (#4F5946, 7,3:1 με άσπρα γράμματα) */
+  --ion-color-primary: #4f5946;
+  --ion-color-primary-rgb: 79, 89, 70;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #464e3e;
+  --ion-color-primary-tint: #616a59;
+
+  /* Secondary: λίγο πιο ανοιχτό πράσινο, ακόμα ≥4,5:1 με άσπρα */
+  --ion-color-secondary: #5e6a53;
+  --ion-color-secondary-rgb: 94, 106, 83;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #535d49;
+  --ion-color-secondary-tint: #6e7964;
+
+  /* Tertiary: πράσινο για κείμενα και λεπτομέρειες */
+  --ion-color-tertiary: #4f5946;
+  --ion-color-tertiary-rgb: 79, 89, 70;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #464e3e;
+  --ion-color-tertiary-tint: #616a59;
+
+  /* Semantic States (WCAG AA) */
+  --ion-color-success: #3d6b4f;
+  --ion-color-success-rgb: 61, 107, 79;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #365e46;
+  --ion-color-success-tint: #507a61;
+
+  --ion-color-warning: #8a5a16;
+  --ion-color-warning-rgb: 138, 90, 22;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #794f13;
+  --ion-color-warning-tint: #966b2d;
+
+  --ion-color-danger: #a63a3a;
+  --ion-color-danger-rgb: 166, 58, 58;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #923333;
+  --ion-color-danger-tint: #af4e4e;
+
+  --ion-color-medium: #55594f;
+  --ion-color-medium-rgb: 85, 89, 79;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #4f524d;
+  --ion-color-medium-tint: #6b6d69;
+
+  --ion-color-light: #e8e1d6;
+  --ion-color-light-rgb: 232, 225, 214;
+  --ion-color-light-contrast: #1f211e;
+  --ion-color-light-contrast-rgb: 31, 33, 30;
+  --ion-color-light-shade: #d2d0ca;
+  --ion-color-light-tint: #f1eee8;
+
+  /* Ionic Surfaces */
+  --ion-toolbar-background: #f2ece3;
+  --ion-toolbar-color: #1f211e;
+  --ion-toolbar-border-color: #d6cec1;
+
+  --ion-tab-bar-background: #f8f4ee;
+  --ion-tab-bar-border-color: #d6cec1;
+  --ion-tab-bar-color: #5f6359;
+  --ion-tab-bar-color-selected: #4f5946;
+
+  --ion-card-background: #fbf8f3;
+  --ion-item-background: #fbf8f3;
+  --ion-item-border-color: #e2dacd;
+  --ion-border-color: #d6cec1;
+
+  /* Κλίμακα αποχρώσεων για το φωτεινό. */
+  --ion-color-step-50: #edeae5;
+  --ion-background-color-step-50: #edeae5;
+  --ion-text-color-step-50: #333533;
+  --ion-color-step-100: #e2e0db;
+  --ion-background-color-step-100: #e2e0db;
+  --ion-text-color-step-100: #3e3f3d;
+  --ion-color-step-150: #d8d6d1;
+  --ion-background-color-step-150: #d8d6d1;
+  --ion-text-color-step-150: #484947;
+  --ion-color-step-200: #ceccc7;
+  --ion-background-color-step-200: #ceccc7;
+  --ion-text-color-step-200: #525351;
+  --ion-color-step-250: #c4c2be;
+  --ion-background-color-step-250: #c4c2be;
+  --ion-text-color-step-250: #5c5d5a;
+  --ion-color-step-300: #b9b8b4;
+  --ion-background-color-step-300: #b9b8b4;
+  --ion-text-color-step-300: #676764;
+  --ion-color-step-350: #afaeaa;
+  --ion-background-color-step-350: #afaeaa;
+  --ion-text-color-step-350: #71716e;
+  --ion-color-step-400: #a5a4a0;
+  --ion-background-color-step-400: #a5a4a0;
+  --ion-text-color-step-400: #7b7b78;
+  --ion-color-step-450: #9a9a96;
+  --ion-background-color-step-450: #9a9a96;
+  --ion-text-color-step-450: #868582;
+  --ion-color-step-500: #90908c;
+  --ion-background-color-step-500: #90908c;
+  --ion-text-color-step-500: #90908c;
+  --ion-color-step-550: #868582;
+  --ion-background-color-step-550: #868582;
+  --ion-text-color-step-550: #9a9a96;
+  --ion-color-step-600: #7b7b78;
+  --ion-background-color-step-600: #7b7b78;
+  --ion-text-color-step-600: #a5a4a0;
+  --ion-color-step-650: #71716e;
+  --ion-background-color-step-650: #71716e;
+  --ion-text-color-step-650: #afaeaa;
+  --ion-color-step-700: #676764;
+  --ion-background-color-step-700: #676764;
+  --ion-text-color-step-700: #b9b8b4;
+  --ion-color-step-750: #5c5d5a;
+  --ion-background-color-step-750: #5c5d5a;
+  --ion-text-color-step-750: #c4c2be;
+  --ion-color-step-800: #525351;
+  --ion-background-color-step-800: #525351;
+  --ion-text-color-step-800: #ceccc7;
+  --ion-color-step-850: #484947;
+  --ion-background-color-step-850: #484947;
+  --ion-text-color-step-850: #d8d6d1;
+  --ion-color-step-900: #3e3f3d;
+  --ion-background-color-step-900: #3e3f3d;
+  --ion-text-color-step-900: #e2e0db;
+  --ion-color-step-950: #333533;
+  --ion-background-color-step-950: #333533;
+  --ion-text-color-step-950: #edeae5;
 }

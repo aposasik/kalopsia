@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="kal-header-clean">
     <ion-toolbar>
         <ion-buttons slot="start">
             <ion-back-button defaultHref="/home" text=""></ion-back-button>
@@ -8,9 +8,13 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-    @if (state() === 'sent') {
+    @if (state() === RequestFormStates.SENT) {
     <p class="done" role="status">{{ 'request.sent' | transloco }}</p>
     } @else {
+    <div class="request-hero">
+        <img src="assets/img/balayage.jpg" alt="" />
+        <span class="request-pill">{{ 'request.reply24' | transloco }}</span>
+    </div>
     <p class="hint">{{ 'request.intro' | transloco }}</p>
 
     <div class="photo">
@@ -18,8 +22,8 @@
         <img [src]="src" [alt]="'request.photoAlt' | transloco" />
         <ion-button fill="clear" (click)="removePhoto()">{{ 'request.removePhoto' | transloco }}</ion-button>
         } @else {
-        <ion-button (click)="addPhoto('camera')">{{ 'request.takePhoto' | transloco }}</ion-button>
-        <ion-button fill="outline" (click)="addPhoto('gallery')">{{ 'request.choosePhoto' | transloco }}</ion-button>
+        <ion-button (click)="addPhoto(PhotoOrigins.CAMERA)">{{ 'request.takePhoto' | transloco }}</ion-button>
+        <ion-button fill="outline" (click)="addPhoto(PhotoOrigins.GALLERY)">{{ 'request.choosePhoto' | transloco }}</ion-button>
         }
     </div>
 
@@ -36,9 +40,9 @@
         <ion-item>
             <ion-select [label]="'request.channel' | transloco" labelPlacement="stacked" interface="popover"
                 [value]="channel()" (ionChange)="channel.set($event.detail.value)">
-                <ion-select-option value="viber">Viber</ion-select-option>
-                <ion-select-option value="whatsapp">WhatsApp</ion-select-option>
-                <ion-select-option value="phone">{{ 'request.byPhone' | transloco }}</ion-select-option>
+                <ion-select-option [value]="ReplyChannels.VIBER">Viber</ion-select-option>
+                <ion-select-option [value]="ReplyChannels.WHATSAPP">WhatsApp</ion-select-option>
+                <ion-select-option [value]="ReplyChannels.PHONE">{{ 'request.byPhone' | transloco }}</ion-select-option>
             </ion-select>
         </ion-item>
         <ion-item>
@@ -50,8 +54,8 @@
                 autocomplete="tel" [value]="phone()" (ionInput)="phone.set($event.detail.value ?? '')"></ion-input>
         </ion-item>
         <ion-item lines="none">
-            <ion-checkbox labelPlacement="end" justify="start" [checked]="consent()"
-                (ionChange)="consent.set($event.detail.checked)">
+            <ion-checkbox labelPlacement="end" justify="start" [checked]="hasConsent()"
+                (ionChange)="hasConsent.set($event.detail.checked)">
                 <span class="ion-text-wrap">{{ 'request.consent' | transloco }}</span>
             </ion-checkbox>
         </ion-item>

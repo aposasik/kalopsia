@@ -1,0 +1,195 @@
+/* Ημερολόγιο: στο desktop δύο στήλες (ημερολόγιο αριστερά, ραντεβού δεξιά), στο κινητό η μία κάτω από την άλλη. */
+.intro {
+    margin: 8px 0 18px;
+
+    h1 {
+        margin: 0;
+        font-size: 1.7rem;
+    }
+}
+
+.layout {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+
+    @media (min-width: 820px) {
+        grid-template-columns: 340px minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+.side,
+.agenda {
+    min-width: 0;
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    @media (min-width: 820px) {
+        position: sticky;
+        top: 12px;
+    }
+}
+
+.calendar-card {
+    overflow: hidden;
+    background: var(--kal-surface-card);
+    border: 1px solid var(--ion-border-color);
+    border-radius: var(--kal-radius-md);
+
+    ion-datetime {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        --background: transparent;
+        --background-rgb: 28, 30, 34;
+    }
+}
+
+.stylist-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+.chip {
+    flex: none;
+    padding: 8px 16px;
+    border: 1px solid var(--ion-border-color);
+    border-radius: var(--kal-radius-pill);
+    background: transparent;
+    color: var(--ion-text-color);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.active {
+        border-color: var(--ion-color-primary);
+        background: var(--ion-color-primary);
+        color: var(--ion-color-primary-contrast);
+    }
+}
+
+.count {
+    margin: 12px 0 8px;
+    color: var(--kal-text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.appointment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.appointment {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    background: var(--kal-surface-card);
+    border: 1px solid var(--ion-border-color);
+    border-radius: var(--kal-radius-md);
+    color: inherit;
+    text-decoration: none;
+
+    &.linkable {
+        cursor: pointer;
+
+        &:hover {
+            border-color: var(--ion-color-primary);
+        }
+    }
+}
+
+.time {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 62px;
+    padding-right: 14px;
+    border-right: 1px solid var(--ion-border-color);
+
+    .hour {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--ion-color-primary);
+    }
+
+    .day {
+        font-size: 0.72rem;
+        color: var(--kal-text-muted);
+    }
+}
+
+.info {
+    flex: 1;
+    min-width: 0;
+
+    h3 {
+        margin: 0 0 2px;
+        font-family: var(--kal-font-serif);
+        font-size: 1.05rem;
+    }
+
+    p {
+        margin: 0;
+        color: var(--kal-text-muted);
+        font-size: 0.86rem;
+    }
+}
+
+.status {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: var(--kal-radius-pill);
+    background: var(--kal-surface-subtle);
+    color: var(--kal-text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+
+    &--confirmed {
+        background: rgba(var(--ion-color-primary-rgb), 0.16);
+        color: var(--ion-color-primary);
+    }
+
+    &--done {
+        background: rgba(var(--ion-color-success-rgb), 0.16);
+        color: var(--ion-color-success);
+    }
+
+    &--no_show,
+    &--cancelled {
+        background: rgba(var(--ion-color-danger-rgb), 0.14);
+        color: var(--ion-color-danger);
+    }
+}
+
+.empty {
+    display: grid;
+    place-items: center;
+    gap: 8px;
+    padding: 40px 16px;
+    border: 1px dashed var(--ion-border-color);
+    border-radius: var(--kal-radius-md);
+    color: var(--kal-text-muted);
+
+    ion-icon {
+        font-size: 1.8rem;
+        color: var(--ion-color-primary);
+    }
+
+    p {
+        margin: 0;
+    }
+}

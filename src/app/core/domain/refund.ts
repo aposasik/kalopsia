@@ -1,19 +1,40 @@
-/** Ο κανόνας ακύρωσης ως δεδομένα: αλλάζει χωρίς να αγγίξεις τη συνάρτηση. */
+/**
+ * Το ποσό από το οποίο κρατά μέρος το μαγαζί, στη μερική επιστροφή.
+ */
+export enum RefundBases {
+  DEPOSIT = "deposit",
+  PRICE = "price",
+}
+
+/**
+ * Ο κανόνας ακύρωσης ως δεδομένα: αλλάζει χωρίς να αγγίξεις τη συνάρτηση.
+ */
 export interface CancellationPolicy {
-  fullRefundHours: number;     // από τόσες ώρες και πάνω: όλη η προκαταβολή πίσω
-  partialRefundHours: number;  // από τόσες ώρες και πάνω: μερική επιστροφή
-  keepFraction: number;        // τι μέρος κρατά το μαγαζί στη μερική (0.25 = 1/4)
-  keepOf: 'deposit' | 'price'; // το 1/4 ποιου ποσού
+  /** Από τόσες ώρες και πάνω: όλη η προκαταβολή πίσω. */
+  fullRefundHours: number;
+  /** Από τόσες ώρες και πάνω: μερική επιστροφή. */
+  partialRefundHours: number;
+  /** Τι μέρος κρατά το μαγαζί στη μερική επιστροφή (0.25 = 1/4). */
+  keepFraction: number;
+  /** Το ποσό πάνω στο οποίο υπολογίζεται αυτό που κρατιέται. */
+  keepOf: RefundBases;
 }
 
 export const KALOPSIA_POLICY: CancellationPolicy = {
   fullRefundHours: 48,
   partialRefundHours: 24,
   keepFraction: 0.25,
-  keepOf: 'deposit',
+  keepOf: RefundBases.DEPOSIT,
 };
 
-/** Πόσα λεπτά επιστρέφονται στον πελάτη. Ποτέ κάτω από 0. */
+/**
+ * Υπολογίζει πόσα λεπτά επιστρέφονται στον πελάτη. Ποτέ κάτω από 0.
+ * @param depositCents Η προκαταβολή που πληρώθηκε, σε λεπτά
+ * @param priceCents Η πλήρης τιμή της υπηρεσίας, σε λεπτά
+ * @param hoursBefore Πόσες ώρες μένουν μέχρι το ραντεβού
+ * @param policy Ο κανόνας ακύρωσης του μαγαζιού
+ * @returns Η επιστροφή σε λεπτά
+ */
 export function refundFor(
   depositCents: number,
   priceCents: number,
@@ -25,8 +46,9 @@ export function refundFor(
   }
 
   if (hoursBefore >= policy.partialRefundHours) {
-    const base = policy.keepOf === 'deposit' ? depositCents : priceCents;
-    return Math.max(0, depositCents - base * policy.keepFraction);
+    const base = policy.keepOf === RefundBases.DEPOSIT ? depositCents : priceCents;
+    // Στρογγυλό σε ολόκληρα λεπτά, όπως το refund-deposit του server (αλλιώς 1350 → 1012,5).
+    return Math.max(0, depositCents - Math.round(base * policy.keepFraction));
   }
   return 0;
 }

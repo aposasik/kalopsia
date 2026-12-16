@@ -1,15 +1,20 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed } from "@angular/core/testing";
 
-import { DemoSalonGateway, SERVICES, STYLISTS } from '../../../core/data/demo-salon';
-import { SalonGateway } from '../../../core/data/salon-gateway';
-import { BookingStore } from './booking.store';
+import { DemoSalonGateway, SERVICES, STYLISTS } from "../../../core/data/demo-salon";
+import { SalonGateway } from "../../../core/data/salon-gateway";
+import { salonParts, salonWallTime } from "../../../core/domain/salon-time";
+import { BookingStore, DAYS_AHEAD, nextDays, openOn } from "./booking.store";
 
-describe('BookingStore', () => {
+describe("BookingStore", () => {
   const [cut, color] = SERVICES;
   const [maria, nikos] = STYLISTS;
-  const tuesday = new Date(2026, 10, 17); // Τρίτη 17/11/2026 (ο μήνας μετράει από το 0)
-  const sunday = new Date(2026, 10, 22);
-  const hhmm = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  // Σε ώρα Σύρου, ώστε τα τεστ να περνούν και σε υπολογιστή με άλλη ζώνη (π.χ. το GitHub Actions σε UTC).
+  const tuesday = salonWallTime(2026, 10, 17, 0, 0); // Τρίτη 17/11/2026 (ο μήνας μετράει από το 0)
+  const sunday = salonWallTime(2026, 10, 22, 0, 0);
+  const hhmm = (date: Date): string => {
+    const inSyros = salonParts(date);
+    return `${inSyros.hour}:${String(inSyros.minute).padStart(2, "0")}`;
+  };
 
   /** Store με το demo gateway, φορτωμένο σαν να είναι «σήμερα» η Τρίτη 17/11. */
   async function setup() {
@@ -21,45 +26,44 @@ describe('BookingStore', () => {
     return store;
   }
 
-  it('load brings the price list and the next 7 days', async () => {
+  it("load brings the price list and the next DAYS_AHEAD days", async () => {
     const store = await setup();
-    expect(store.services().length).toBe(3);
-    expect(store.days().length).toBe(7);
+    expect(store.services().length).toBe(SERVICES.length);
+    expect(store.days().length).toBe(DAYS_AHEAD);
     expect(store.days()[0]).toEqual(tuesday);
     expect(store.canConfirm()).toBe(false);
   });
 
-  it('the deposit is 30% of the selected service', async () => {
+  it("the deposit is 30% of the selected service", async () => {
     const store = await setup();
-    store.selectService(color); // €45
-    expect(store.depositCents()).toBe(1350);
+    store.selectService(color); // €40
+    expect(store.depositCents()).toBe(1200);
   });
 
-  it('Maria, haircut, Tuesday: 12:00-14:00 is taken', async () => {
+  it("first stylist, haircut, Tuesday (12-21): 12:00-14:00 is taken", async () => {
     const store = await setup();
     store.selectService(cut);
     await store.selectStylist(maria);
     store.selectDay(tuesday);
     const times = store.slots().map(hhmm);
-    expect(times).toContain('11:30');
-    expect(times).not.toContain('12:00');
-    expect(times).not.toContain('13:30');
-    expect(times).toContain('14:00');
-    expect(times.at(-1)).toBe('17:30');
+    expect(times).not.toContain("12:00");
+    expect(times).not.toContain("13:30");
+    expect(times[0]).toBe("14:00");
+    expect(times.at(-1)).toBe("20:30");
   });
 
-  it('a 90-minute colour does not fit at 11:00 before a 12:00 booking', async () => {
+  it("a 135-minute colour does not fit at 10:00 before a 12:00 booking (Wednesday 9-19)", async () => {
     const store = await setup();
     store.selectService(color);
     await store.selectStylist(maria);
-    store.selectDay(tuesday);
+    store.selectDay(salonWallTime(2026, 10, 18, 0, 0));
     const times = store.slots().map(hhmm);
-    expect(times).toContain('10:30');
-    expect(times).not.toContain('11:00');
-    expect(times.at(-1)).toBe('16:30');
+    expect(times).toContain("9:30");
+    expect(times).not.toContain("10:00");
+    expect(times.at(-1)).toBe("16:30");
   });
 
-  it('Sunday is closed: no slots', async () => {
+  it("Sunday is closed: no slots", async () => {
     const store = await setup();
     store.selectService(cut);
     await store.selectStylist(nikos);
@@ -67,25 +71,25 @@ describe('BookingStore', () => {
     expect(store.slots()).toEqual([]);
   });
 
-  it('changing the day clears the chosen slot', async () => {
+  it("changing the day clears the chosen slot", async () => {
     const store = await setup();
     store.selectService(cut);
     await store.selectStylist(nikos);
     store.selectDay(tuesday);
     store.selectSlot(store.slots()[0]);
     expect(store.canConfirm()).toBe(true);
-    store.selectDay(new Date(2026, 10, 18));
+    store.selectDay(salonWallTime(2026, 10, 18, 0, 0));
     expect(store.slot()).toBeNull();
     expect(store.canConfirm()).toBe(false);
   });
 
-  it('a successful booking empties the choices', async () => {
+  it("a successful booking empties the choices", async () => {
     const store = await setup();
     store.selectService(cut);
     await store.selectStylist(nikos);
     store.selectDay(tuesday);
     store.selectSlot(store.slots()[0]); // 11:00
-    const result = await store.book('Άννα Δοκιμή', '6900000001');
+    const result = await store.book("Άννα Δοκιμή", "6900000001");
     expect(result.ok).toBe(true);
     expect(store.service()).toBeNull();
     expect(store.canConfirm()).toBe(false);
@@ -98,19 +102,35 @@ describe('BookingStore', () => {
     store.selectDay(tuesday);
     const eleven = store.slots()[0];
     store.selectSlot(eleven);
-    // Ένας άλλος πελάτης κλείνει την ίδια ώρα, πίσω από την πλάτη του store.
+    // Ένας άλλος πελάτης κλείνει την ίδια ώρα, πίσω από την πλάτη του store
     await TestBed.inject(SalonGateway).book({
       serviceId: cut.id,
       stylistId: nikos.id,
       start: eleven,
-      name: 'Βάσω Δοκιμή',
-      phone: '6900000002',
+      name: "Βάσω Δοκιμή",
+      phone: "6900000002",
     });
 
-    const result = await store.book('Άννα Δοκιμή', '6900000001');
-    expect(result).toEqual({ ok: false, reason: 'taken' });
+    const result = await store.book("Άννα Δοκιμή", "6900000001");
+    expect(result).toEqual({ ok: false, reason: "taken" });
     expect(store.slot()).toBeNull();
-    expect(store.slots().map(hhmm)).not.toContain('11:00');
+    expect(store.slots().map(hhmm)).not.toContain("11:00");
     expect(store.service()).toEqual(cut); // οι υπόλοιπες επιλογές μένουν
+  });
+
+  // Ο τουρίστας: το κινητό του σε άλλη ζώνη ώρας. Οι στιγμές σε UTC («Z») για να μην εξαρτάται από τον υπολογιστή.
+  describe("Syros time, wherever the phone is", () => {
+    it("the days start at midnight in Syros (22:30 UTC on Tue 17/11 is already Wed 18/11 there)", () => {
+      const [first, second] = nextDays(new Date("2026-11-17T22:30:00Z"), 2);
+      expect(first.toISOString()).toBe("2026-11-17T22:00:00.000Z");
+      expect(second.toISOString()).toBe("2026-11-18T22:00:00.000Z");
+    });
+
+    it("Wednesday 10:00-18:00 in Syros is 08:00-16:00 UTC in winter", () => {
+      const wednesday = new Date("2026-11-17T22:00:00Z");
+      const open = openOn([{ weekday: 3, open: "10:00", close: "18:00" }], wednesday);
+      expect(open?.start.toISOString()).toBe("2026-11-18T08:00:00.000Z");
+      expect(open?.end.toISOString()).toBe("2026-11-18T16:00:00.000Z");
+    });
   });
 });

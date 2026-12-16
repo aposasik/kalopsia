@@ -1,24 +1,28 @@
 // @ts-nocheck -- Τρέχει σε Deno (Supabase Edge Function), όχι στο Angular/Node του VS Code
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createAdminClient } from "../_shared/auth.ts";
+import { withCors } from "../_shared/cors.ts";
 
-Deno.serve(async (req) => {
-  const { appointmentId } = await req.json();
-  const secretKeys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!);
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, secretKeys['default']);
+/*
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Η σελίδα πληρωμής της προκαταβολής για μια κράτηση
+ * Την καλεί ο πελάτης (και χωρίς λογαριασμό), άρα δεν έχει έλεγχο ιδιοκτήτη.
+ * Δεν αλλάζει τίποτα στη βάση: μόνο διαβάζει το ποσό του ραντεβού και φτιάχνει link.
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+
+Deno.serve(withCors(async (request) => {
+  const admin = createAdminClient();
+  const { appointmentId } = await request.json();
 
   const { data: appointment } = await admin
-    .from('appointments')
-    .select('id, deposit_cents, status')
-    .eq('id', appointmentId)
+    .from("appointments")
+    .select("id, deposit_cents, status")
+    .eq("id", appointmentId)
     .single();
-
-  if (appointment?.status !== 'pending_payment') {
-    return new Response('Invalid state', { status: 409 });
+  if (appointment?.status !== "pending_payment") {
+    return new Response("Invalid state", { status: 409 });
   }
 
-  // Adapter πληρωμής (Stripe / Viva): εδώ θα δημιουργείται το link πληρωμής
-  return new Response(JSON.stringify({ appointmentId: appointment.id, url: null }), {
-    headers: { 'Content-Type': 'application/json' },
-    status: 200,
-  });
-});
+  // Εδώ θα φτιάχνεται το link του παρόχου πληρωμών (Stripe / Viva), όταν διαλέξουμε.
+  return Response.json({ appointmentId: appointment.id, url: null });
+}));

@@ -1,0 +1,235 @@
+/* Ρυθμίσεις μαγαζιού: ίδιο ύφος με τις άλλες οθόνες (κάρτες, serif τίτλοι, ήρεμα κενά). */
+.tabs-bar ion-segment {
+    max-width: var(--kal-max-width-owner);
+    margin: 0 auto;
+}
+
+.tabs-bar ion-segment-button {
+    min-width: 0;
+    --padding-start: 4px;
+    --padding-end: 4px;
+}
+
+ion-title {
+    font-size: clamp(1.05rem, 4.6vw, 1.35rem);
+}
+
+.intro {
+    margin: 8px 0 18px;
+
+    h1 {
+        margin: 0 0 6px;
+        font-size: 1.7rem;
+    }
+
+    p {
+        margin: 0;
+        color: var(--kal-text-muted);
+        font-size: 0.92rem;
+    }
+}
+
+.status {
+    padding: 10px 14px;
+    border-radius: var(--kal-radius-sm);
+    background: var(--kal-surface-subtle);
+    font-size: 0.9rem;
+}
+
+/* Μία στήλη στο κινητό, δύο στο desktop. */
+.service-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 760px) {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.service-card,
+.hours-card,
+.stylist-row {
+    background: var(--kal-surface-card);
+    border: 1px solid var(--ion-border-color);
+    border-radius: var(--kal-radius-md);
+}
+
+.service-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+}
+
+.hidden-service {
+    opacity: 0.62;
+}
+
+.service-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.service-icon,
+.avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--kal-surface-subtle);
+    color: var(--ion-color-primary);
+    font-size: 1.15rem;
+}
+
+.avatar {
+    border-radius: 50%;
+    font-family: var(--kal-font-serif);
+    font-weight: 600;
+}
+
+.name-input {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--kal-font-serif);
+    font-size: 1.12rem;
+    --padding-start: 0;
+}
+
+/* Τιμή · Διάρκεια · Προκαταβολή: τρία κουτάκια δίπλα-δίπλα. */
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    > span {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--kal-text-muted);
+    }
+
+    ion-input {
+        --padding-start: 12px;
+        --padding-end: 8px;
+        min-height: 42px;
+        border: 1px solid var(--ion-border-color);
+        border-radius: var(--kal-radius-sm);
+        background: var(--ion-background-color);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.unit {
+    color: var(--kal-text-muted);
+    font-size: 0.82rem;
+}
+
+.switches {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ion-border-color);
+    font-size: 0.92rem;
+}
+
+/* Οι ετικέτες των διακοπτών σπάνε σε δύο γραμμές αντί να κόβονται. */
+.wrap-toggle::part(label) {
+    white-space: normal;
+    text-overflow: clip;
+    overflow: visible;
+}
+
+.save {
+    align-self: flex-start;
+    min-height: 38px;
+    --padding-start: 18px;
+    --padding-end: 18px;
+}
+
+.add {
+    margin-top: 16px;
+}
+
+.stylist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stylist-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 14px;
+}
+
+.hours-card {
+    overflow: hidden;
+}
+
+.hours-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    padding: 6px 16px;
+
+    & + & {
+        border-top: 1px solid var(--ion-border-color);
+    }
+
+    ion-toggle {
+        flex: 1;
+        font-weight: 600;
+    }
+
+    &.closed ion-toggle {
+        color: var(--kal-text-muted);
+    }
+}
+
+.times {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    ion-input {
+        width: 128px;
+        --padding-start: 8px;
+        border: 1px solid var(--ion-border-color);
+        border-radius: var(--kal-radius-sm);
+        background: var(--ion-background-color);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.dash,
+.closed-label {
+    color: var(--kal-text-muted);
+}
+
+/* Στο κινητό οι ώρες πάνε κάτω από τη μέρα για να χωράνε. */
+@media (max-width: 480px) {
+    .hours-row:not(.closed) {
+        flex-wrap: wrap;
+        padding-bottom: 12px;
+    }
+
+    .times ion-input {
+        width: 108px;
+    }
+}

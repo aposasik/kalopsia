@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="kal-header-clean">
     <ion-toolbar>
         <ion-buttons slot="start">
             <ion-back-button defaultHref="/owner" text=""></ion-back-button>
@@ -7,20 +7,59 @@
     </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-    <ion-datetime presentation="date" [value]="selectedIso()" [highlightedDates]="busyDays()"
-        (ionChange)="onDate($event)"></ion-datetime>
+<ion-content>
+    <div class="kal-container kal-container--owner">
+        <header class="intro">
+            <span class="kal-eyebrow">Πρόγραμμα</span>
+            <h1 class="kal-serif">Ραντεβού</h1>
+        </header>
 
-    <ion-segment [value]="view()" (ionChange)="view.set($event.detail.value)">
-        <ion-segment-button value="day">Μέρα</ion-segment-button>
-        <ion-segment-button value="week">Εβδομάδα</ion-segment-button>
-    </ion-segment>
+        <div class="layout">
+            <aside class="side">
+                <section class="calendar-card">
+                    <ion-datetime presentation="date" [value]="selectedIso()" [highlightedDates]="busyDays()"
+                        (ionChange)="onDate($event)"></ion-datetime>
+                </section>
 
-    <ion-list>
-        @for (appointment of appointments(); track appointment.id) {
-        <ion-item>{{ appointment.start | date: 'HH:mm' }} · {{ appointment.clientName }}</ion-item>
-        } @empty {
-        <ion-item>Δεν υπάρχουν ραντεβού.</ion-item>
-        }
-    </ion-list>
+                <ion-segment class="view-switch" [value]="view()" (ionChange)="onView($event.detail.value)">
+                    <ion-segment-button [value]="CalendarViews.DAY"><ion-label>Μέρα</ion-label></ion-segment-button>
+                    <ion-segment-button [value]="CalendarViews.WEEK"><ion-label>Εβδομάδα</ion-label></ion-segment-button>
+                </ion-segment>
+            </aside>
+
+            <section class="agenda">
+                <div class="stylist-chips">
+                    <button type="button" class="chip" [class.active]="stylistId() === ''" (click)="onStylist('')">Όλοι</button>
+                    @for (stylist of stylists(); track stylist.id) {
+                    <button type="button" class="chip" [class.active]="stylistId() === stylist.id"
+                        (click)="onStylist(stylist.id)">{{ stylist.name }}</button>
+                    }
+                </div>
+
+                <p class="count">{{ appointments().length }} ραντεβού</p>
+
+                <div class="appointment-list">
+                    @for (appointment of appointments(); track appointment.id) {
+                    <a class="appointment" [class.linkable]="!!appointment.clientId"
+                        [routerLink]="appointment.clientId ? ['/owner/clients', appointment.clientId] : null">
+                        <div class="time kal-num">
+                            <span class="hour">{{ appointment.start | date: 'HH:mm' }}</span>
+                            <span class="day">{{ appointment.start | date: 'EEE d/M' }}</span>
+                        </div>
+                        <div class="info">
+                            <h3>{{ appointment.clientName }}</h3>
+                            <p>{{ appointment.serviceName }} · <span class="kal-num">{{ appointment.clientPhone }}</span></p>
+                        </div>
+                        <span class="status status--{{ appointment.status }}">{{ STATUS_LABELS[appointment.status] }}</span>
+                    </a>
+                    } @empty {
+                    <div class="empty">
+                        <ion-icon name="calendar-outline"></ion-icon>
+                        <p>Δεν υπάρχουν ραντεβού.</p>
+                    </div>
+                    }
+                </div>
+            </section>
+        </div>
+    </div>
 </ion-content>
